@@ -1,0 +1,703 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Arena Gamer · Donde los gamers se convierten en leyendas</title>
+
+<!-- Google Font Orbitron -->
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+
+<style>
+:root{
+  --bg:#030205;
+  --red:#ff3b3b;
+  --blue:#00a3ff;
+  --white:#f5f5f7;
+  --glass: rgba(255,255,255,0.03);
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;background:var(--bg);font-family:Orbitron,system-ui,-apple-system,Segoe UI,Roboto,Arial;color:var(--white);-webkit-font-smoothing:antialiased}
+a{color:inherit}
+button{font-family:inherit}
+
+/* Canvas background */
+#bgCanvas{position:fixed;inset:0;z-index:0;pointer-events:none;display:block}
+
+/* Intro overlay */
+#introOverlay{
+  position:fixed;inset:0;display:flex;align-items:center;justify-content:center;z-index:9999;
+  background:linear-gradient(0deg, rgba(0,0,0,0.65), rgba(0,0,0,0.85));
+}
+#introBox{display:flex;flex-direction:column;align-items:center;gap:14px;transform:translateY(0);transition:opacity .7s ease, transform .7s ease}
+#controlSVG{width:180px;height:120px;filter:drop-shadow(0 18px 40px rgba(255,60,60,0.15));}
+#logoTitle{font-size:22px;color:var(--white);letter-spacing:1px}
+#logoSub{font-size:12px;color:#d6d6d8}
+
+/* Pulse animation for control */
+.pulse { animation: pulseAnim 900ms ease-in-out infinite; transform-origin:center; }
+@keyframes pulseAnim { 0%{transform:scale(1)} 50%{transform:scale(1.04)} 100%{transform:scale(1)} }
+
+/* Main wrapper */
+.wrap{position:relative;z-index:2;max-width:1100px;margin:0 auto;padding:18px}
+header{display:flex;align-items:center;justify-content:space-between;padding:12px 8px;position:sticky;top:0;z-index:20;background:linear-gradient(180deg, rgba(0,0,0,0.22), rgba(0,0,0,0.06));backdrop-filter: blur(6px)}
+.brand{display:flex;align-items:center;gap:12px}
+.header-logo{width:46px;height:46px;border-radius:10px;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,var(--blue),var(--red));color:#000;font-weight:900}
+.title h1{margin:0;font-size:1.05rem}
+.title p{margin:0;font-size:0.75rem;color:#cfcfd1}
+
+/* Nav */
+nav{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.navlink{color:var(--white);text-decoration:none;padding:8px 12px;border-radius:8px;font-weight:600;font-size:0.92rem;transition:all .18s}
+.navlink:hover{background:rgba(255,255,255,0.03);box-shadow:0 8px 30px rgba(0,0,0,0.6)}
+.cta{background:linear-gradient(90deg,var(--blue),var(--red));color:#000;padding:8px 14px;border-radius:10px;font-weight:800;text-decoration:none;box-shadow:0 8px 30px rgba(0,0,0,0.4)}
+
+/* Hero */
+.hero{display:grid;grid-template-columns:1fr;gap:18px;align-items:center;padding:18px 8px;margin-top:10px}
+.hero-card{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01)); border-radius:14px;padding:20px;backdrop-filter: blur(4px);box-shadow:0 12px 40px rgba(0,0,0,0.6)}
+.hero-title{font-size:1.6rem;color:var(--blue);margin:0}
+.lead{color:#d0d0d2}
+
+/* Panels & cards */
+section{margin-top:26px;padding:18px;border-radius:12px}
+.panel{background:var(--glass);padding:18px;border-radius:12px;box-shadow:0 8px 40px rgba(0,0,0,0.6)}
+h2.section-title{font-family:Orbitron;margin:0 0 12px;color:var(--blue);display:flex;align-items:center;gap:10px}
+
+/* grids */
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.card{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));padding:14px;border-radius:12px;transition:transform .28s, box-shadow .28s}
+.card:hover{transform:translateY(-8px);box-shadow:0 18px 40px rgba(0,0,0,0.6)}
+.avatar{width:56px;height:56px;border-radius:10px;background:linear-gradient(135deg,var(--blue),var(--red));display:flex;align-items:center;justify-content:center;color:#000;font-family:Orbitron;margin-bottom:8px}
+
+/* Services & Events */
+.services{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.events{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.event{padding:14px;border-radius:12px;background:linear-gradient(90deg, rgba(255,255,255,0.01), rgba(255,255,255,0.02));border:1px solid rgba(255,255,255,0.03)}
+
+/* promos */
+.promos{display:flex;gap:12px;overflow:auto;padding-bottom:6px}
+.promo{min-width:240px;padding:16px;border-radius:12px;background:linear-gradient(90deg,var(--blue),var(--red));color:#000;font-weight:700;box-shadow:0 12px 30px rgba(0,0,0,0.6)}
+
+/* video/comercial placeholder - looks like loaded video */
+.video-card{border-radius:12px;overflow:hidden;background:linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.02));padding:12px}
+.video-placeholder{position:relative;padding-top:56.25%;border-radius:10px;overflow:hidden;background:linear-gradient(90deg, rgba(0,0,0,0.2), rgba(0,0,0,0.35));display:flex;align-items:center;justify-content:center;color:#bdbdc0}
+.video-placeholder img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.play-overlay{position:absolute;display:flex;align-items:center;justify-content:center;inset:0;pointer-events:none}
+
+/* contact */
+.contact{display:flex;flex-direction:column;gap:10px}
+.input,textarea{background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.04);padding:12px;border-radius:8px;color:var(--white)}
+.small-note{color:#bdbdc0;font-size:0.9rem}
+footer{margin-top:34px;padding:18px;text-align:center;color:#9d9d9f;font-size:0.9rem}
+
+/* modal */
+.modal-back{position:fixed;inset:0;background:linear-gradient(rgba(0,0,0,0.75),rgba(0,0,0,0.75));display:none;align-items:center;justify-content:center;padding:18px;z-index:9998}
+.modal{width:100%;max-width:860px;background:linear-gradient(180deg,rgba(255,255,255,0.02),rgba(255,255,255,0.01));padding:18px;border-radius:12px;position:relative;box-shadow:0 18px 50px rgba(0,0,0,0.7)}
+.close-btn{position:absolute;right:12px;top:8px;background:transparent;border:none;color:#cfcfd1;font-size:1.2rem}
+@media(min-width:860px){ .hero{grid-template-columns:1fr 420px} }
+@media(max-width:520px){ .title h1{font-size:0.95rem} .header-logo{width:40px;height:40px} }
+
+/* floating music button */
+.audio-toggle{
+  position:fixed;right:14px;bottom:14px;z-index:9999;background:linear-gradient(90deg,var(--blue),var(--red));border-radius:50px;padding:10px 12px;color:#000;font-weight:800;display:flex;align-items:center;gap:8px;box-shadow:0 18px 50px rgba(0,0,0,0.55)
+}
+.audio-toggle:active{transform:translateY(1px)}
+</style>
+</head>
+<body>
+
+<!-- Background canvas -->
+<canvas id="bgCanvas" aria-hidden="true"></canvas>
+
+<!-- Intro overlay -->
+<div id="introOverlay" role="dialog" aria-label="Intro Arena Gamer">
+  <div id="introBox" aria-hidden="false">
+    <!-- Control SVG (modern pixel art) -->
+    <svg id="controlSVG" viewBox="0 0 320 200" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <!-- modern controller base -->
+      <defs>
+        <linearGradient id="g1" x1="0" x2="1">
+          <stop offset="0" stop-color="#ff4b4b"/>
+          <stop offset="1" stop-color="#ff1f1f"/>
+        </linearGradient>
+        <filter id="glow">
+          <feGaussianBlur stdDeviation="6" result="coloredBlur"/>
+          <feMerge>
+            <feMergeNode in="coloredBlur"/>
+            <feMergeNode in="SourceGraphic"/>
+          </feMerge>
+        </filter>
+      </defs>
+      <!-- body -->
+      <rect x="30" y="40" rx="28" ry="28" width="260" height="120" fill="url(#g1)" />
+      <!-- left grip -->
+      <rect x="12" y="62" rx="22" ry="22" width="50" height="76" fill="#1a0a0a" />
+      <!-- right grip -->
+      <rect x="258" y="62" rx="22" ry="22" width="50" height="76" fill="#1a0a0a" />
+      <!-- dpad -->
+      <g transform="translate(90,88)" fill="#fff">
+        <rect x="-26" y="-10" width="20" height="20" rx="3" ry="3" />
+        <rect x="-10" y="-26" width="20" height="20" rx="3" ry="3" />
+        <rect x="6" y="-10" width="20" height="20" rx="3" ry="3" />
+        <rect x="-10" y="6" width="20" height="20" rx="3" ry="3" />
+      </g>
+      <!-- buttons -->
+      <g transform="translate(220,86)">
+        <circle cx="0" cy="0" r="12" fill="#fff"/>
+        <circle cx="36" cy="-10" r="12" fill="#fff"/>
+        <circle cx="36" cy="18" r="12" fill="#fff"/>
+        <circle cx="72" cy="4" r="12" fill="#fff"/>
+      </g>
+      <!-- center accents -->
+      <circle cx="160" cy="100" r="8" fill="#000" />
+      <rect x="140" y="86" width="40" height="8" rx="4" ry="4" fill="#000"/>
+    </svg>
+
+    <div style="text-align:center">
+      <div id="logoTitle">Arena Gamer</div>
+      <div id="logoSub">Donde los gamers se convierten en leyendas</div>
+    </div>
+  </div>
+</div>
+
+<!-- Main content -->
+<div class="wrap" id="mainContent" style="opacity:0;transform:translateY(12px);transition:opacity .6s ease, transform .6s ease;">
+
+  <!-- Header -->
+  <header>
+    <div class="brand">
+      <div class="header-logo" aria-hidden="true">AG</div>
+      <div class="title"><h1>Arena Gamer</h1><p>Donde los gamers se convierten en leyendas</p></div>
+    </div>
+
+    <nav aria-label="Navegación principal">
+      <a class="navlink" href="#inicio">Inicio</a>
+      <a class="navlink" href="#quienes">Quiénes somos</a>
+      <a class="navlink" href="#servicios">Nuestros servicios</a>
+      <a class="navlink" href="#eventos">Eventos</a>
+      <a class="navlink" href="#promociones">Nuestras promociones</a>
+      <a class="navlink cta" href="#contact">Contacto</a>
+    </nav>
+  </header>
+
+  <!-- INICIO -->
+  <section id="inicio" class="hero" aria-labelledby="hero-title">
+    <div class="hero-card">
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <h2 id="hero-title" class="hero-title">🎮 Arena Gamer</h2>
+        <p class="lead">Proyecto estudiantil — Bogotá • Tecnología e Informática</p>
+        <p class="lead">Organizamos campeonatos de consola para fortalecer la convivencia, la estrategia y la comunidad gamer estudiantil.</p>
+
+        <div style="display:flex;gap:10px;margin-top:10px">
+          <a class="btn-main cta" href="#eventos">Participa en un torneo</a>
+          <a class="btn-ghost navlink" href="#quienes">Conoce al equipo</a>
+        </div>
+      </div>
+
+      <div style="display:flex;align-items:center;justify-content:center">
+        <div style="width:220px;height:120px;border-radius:12px;background:linear-gradient(90deg,rgba(255,255,255,0.02),rgba(255,255,255,0.01));display:flex;align-items:center;justify-content:center;box-shadow:0 10px 40px rgba(0,0,0,0.6);">
+          <div style="text-align:center">
+            <div style="font-family:Orbitron;font-size:20px;margin-bottom:6px;color:var(--blue)">Arena</div>
+            <div style="font-family:Orbitron;font-size:18px;color:var(--red)">Gamer</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- QUIENES SOMOS -->
+  <section id="quienes">
+    <div class="panel">
+      <h2 class="section-title">👥 Quiénes somos</h2>
+      <p class="lead">Proyecto creado y gestionado por estudiantes del Colegio Gerardo Molina Ramírez. Nos encargamos de la organización técnica y logística de cada torneo.</p>
+      <div class="cards" style="margin-top:12px">
+        <div class="card">
+          <div class="avatar">DC</div>
+          <p class="name">Diego Castro</p>
+          <p class="role">Director</p>
+          <small>Coordina la planeación general y representa el proyecto.</small>
+        </div>
+        <div class="card">
+          <div class="avatar">JT</div>
+          <p class="name">Julián Tocarruncho</p>
+          <p class="role">Organizador</p>
+          <small>Diseña reglas, cuadros de competencia e inscripciones.</small>
+        </div>
+        <div class="card">
+          <div class="avatar">DT</div>
+          <p class="name">Diego Torres</p>
+          <p class="role">Encargado de Equipos</p>
+          <small>Mantenimiento y preparación técnica de consolas y pantallas.</small>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SERVICIOS -->
+  <section id="servicios">
+    <div class="panel">
+      <h2 class="section-title">⚙️ Nuestros servicios</h2>
+      <p class="lead">Servicios diseñados para que tu evento sea organizado, seguro y entretenido.</p>
+      <div class="services" style="margin-top:12px">
+        <div class="card service">
+          <h3>Organización de torneos</h3>
+          <p>Planificación completa: cuadros de eliminación, reglamento y cronograma.</p>
+        </div>
+        <div class="card service">
+          <h3>Zona gamer (aula)</h3>
+          <p>Montaje y gestión del espacio con consolas y pantallas para eventos presenciales.</p>
+        </div>
+        <div class="card service">
+          <h3>Soporte técnico</h3>
+          <p>Chequeos previos, mantenimiento y soporte durante el evento para garantizar continuidad.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- EVENTOS -->
+  <section id="eventos">
+    <div class="panel">
+      <h2 class="section-title">🎯 Eventos</h2>
+      <p class="lead">Selecciona un torneo para ver la ficha y el formulario de inscripción.</p>
+      <div class="events" style="margin-top:12px">
+        <div class="event">
+          <h3>FIFA Tournament ⚽</h3>
+          <p>Eliminación directa — 8 participantes — Duración: Medio tiempo</p>
+          <p><strong>Inscripción:</strong> $3.000 &nbsp; • &nbsp; <strong>Premio:</strong> $10.000</p>
+          <div style="display:flex;gap:8px;margin-top:8px">
+            <a class="btn-main cta" href="#" onclick="openModal('fifa')">Ver torneo</a>
+          </div>
+        </div>
+
+        <div class="event">
+          <h3>Mortal Kombat Tournament 🥋</h3>
+          <p>Eliminación directa — 8 participantes — Duración: 1 round</p>
+          <p><strong>Inscripción:</strong> $3.000 &nbsp; • &nbsp; <strong>Premio:</strong> $10.000</p>
+          <div style="display:flex;gap:8px;margin-top:8px">
+            <a class="btn-main cta" href="#" onclick="openModal('mk')">Ver torneo</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROMOCIONES -->
+  <section id="promociones">
+    <div class="panel">
+      <h2 class="section-title">🎁 Nuestras promociones</h2>
+      <p class="lead">Ofertas especiales para equipos y nuevos participantes.</p>
+      <div class="promos" style="margin-top:12px">
+        <div class="promo">Inscripción grupal: -20% al inscribir 3+ jugadores</div>
+        <div class="promo">Ven con un amigo: 2 personas por $5.000</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- COMERCIAL (video placeholder, se ve como si ya estuviera cargado) -->
+  <section id="video">
+    <div class="panel">
+      <h2 class="section-title">🎬 Comercial</h2>
+      <p class="lead">Mira nuestro comercial promocional.</p>
+      <div class="video-card" style="margin-top:12px">
+        <div class="video-placeholder" role="region" aria-label="Comercial Arena Gamer">
+          <!-- Placeholder image that looks like a loaded video (replace later if you want) -->
+          <img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='1280' height='720'><rect width='100%' height='100%' fill='%23010101'/><text x='50%' y='50%' fill='%23ffffff' font-size='34' text-anchor='middle' font-family='Orbitron,Arial' dy='.3em'>Comercial Arena Gamer</text></svg>" alt="Comercial Arena Gamer" />
+          <div class="play-overlay"><svg width="80" height="80" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="50" cy="50" r="48" fill="rgba(255,255,255,0.06)"/><polygon points="40,30 70,50 40,70" fill="white"/></svg></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTACTO -->
+  <section id="contact">
+    <div class="panel">
+      <h2 class="section-title">✉️ Contacto</h2>
+      <p class="lead">Escríbenos o síguenos en redes sociales.</p>
+      <div class="contact" style="margin-top:12px">
+        <div style="font-weight:700">Email: <a href="mailto:torneoarenagamer@gmail.com" style="color:var(--blue);text-decoration:none">torneoarenagamer@gmail.com</a></div>
+        <div style="font-weight:700">Instagram: <a href="https://www.instagram.com/torneoarenagamer?igsh=MTlzZ21zc3hmZnZ4Mw==" target="_blank" style="color:var(--blue);text-decoration:none">@torneoarenagamer</a></div>
+        <div style="font-weight:700">Teléfono / WhatsApp: <a href="tel:+573209498895" style="color:var(--blue);text-decoration:none">+57 320 949 8895</a></div>
+
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+          <a class="btn-main cta" href="#eventos">Inscribirme</a>
+          <a class="btn-ghost" href="mailto:torneoarenagamer@gmail.com">Enviar correo</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer style="margin-top:24px">
+    <div style="color:#9d9d9f">© 2025 Arena Gamer · Proyecto estudiantil</div>
+    <div style="margin-top:6px;color:#9b9b9b;font-size:0.85rem">Integrantes: Diego Castro · Julián Tocarruncho · Diego Torres</div>
+  </footer>
+</div>
+
+<!-- Modal -->
+<div class="modal-back" id="modalBack" onclick="closeModal()" aria-hidden="true">
+  <div class="modal" role="dialog" aria-label="Ventana torneo" onclick="event.stopPropagation()">
+    <button class="close-btn" onclick="closeModal()">✕</button>
+    <div id="modalContent"></div>
+  </div>
+</div>
+
+<!-- Audio toggle -->
+<button class="audio-toggle" id="audioToggle" aria-pressed="true">🔊 Música</button>
+
+<script>
+/* --------------- Background: dynamic galaxy + particles (more active) --------------- */
+(function(){
+  const c = document.getElementById('bgCanvas');
+  const ctx = c.getContext('2d');
+  let w = c.width = innerWidth;
+  let h = c.height = innerHeight;
+  let t0 = performance.now();
+  function onResize(){ w = c.width = innerWidth; h = c.height = innerHeight; init(); }
+  addEventListener('resize', onResize);
+
+  let blobs = [], stars = [];
+  function init(){
+    blobs = []; stars = [];
+    const nb = Math.max(6, Math.floor((w*h)/380000));
+    const np = Math.max(120, Math.floor((w*h)/42000));
+    for(let i=0;i<nb;i++){
+      blobs.push({
+        x: Math.random()*w, y: Math.random()*h, r: Math.max(w,h)* (0.12 + Math.random()*0.18),
+        hue: i%2===0? {r:0,g:163,b:255}:{r:255,g:59,b:59},
+        alpha: 0.06 + Math.random()*0.18, phase: Math.random()*Math.PI*2,
+        vx: (Math.random()-0.5)*0.6, vy: (Math.random()-0.5)*0.6
+      });
+    }
+    for(let i=0;i<np;i++){
+      stars.push({
+        x: Math.random()*w, y: Math.random()*h, r: Math.random()*1.8 + 0.6,
+        vx: (Math.random()-0.5)*1.2, vy: (Math.random()-0.5)*1.2,
+        color: Math.random()<0.5 ? '#00a3ff' : '#ff3b3b', alpha: 0.2 + Math.random()*0.9, phase: Math.random()*Math.PI*2
+      });
+    }
+  }
+  init();
+
+  function draw(time){
+    const dt = (time - t0)/1000; t0 = time;
+    // background
+    const g = ctx.createLinearGradient(0,0,w,h);
+    g.addColorStop(0,'#05040b'); g.addColorStop(1,'#030205');
+    ctx.fillStyle = g; ctx.fillRect(0,0,w,h);
+
+    // blobs (nebulas)
+    blobs.forEach((b,i)=>{
+      b.x += b.vx * (1 + Math.sin(time*0.0002 + b.phase));
+      b.y += b.vy * (1 + Math.cos(time*0.00017 + b.phase));
+      const pulse = 0.6 + 0.6*Math.sin(time*0.0009 + b.phase);
+      const alpha = b.alpha * pulse;
+      const grd = ctx.createRadialGradient(b.x, b.y, b.r*0.02, b.x, b.y, b.r);
+      const c1 = `rgba(${b.hue.r},${b.hue.g},${b.hue.b},${(alpha*0.45).toFixed(2)})`;
+      const c2 = `rgba(${b.hue.r},${b.hue.g},${b.hue.b},${(alpha*0.02).toFixed(2)})`;
+      grd.addColorStop(0,c1); grd.addColorStop(1,c2);
+      ctx.fillStyle = grd; ctx.beginPath(); ctx.arc(b.x,b.y,b.r,0,Math.PI*2); ctx.fill();
+    });
+
+    // stars / particles
+    stars.forEach(s=>{
+      s.x += s.vx; s.y += s.vy;
+      if(s.x < -20) s.x = w + 20;
+      if(s.x > w + 20) s.x = -20;
+      if(s.y < -20) s.y = h + 20;
+      if(s.y > h + 20) s.y = -20;
+      ctx.beginPath();
+      ctx.globalAlpha = Math.max(0.05, Math.abs(0.6*Math.sin(time*0.001 + s.phase)));
+      ctx.fillStyle = s.color; ctx.arc(s.x,s.y,s.r,0,Math.PI*2); ctx.fill();
+      ctx.globalAlpha = 1;
+    });
+
+    requestAnimationFrame(draw);
+  }
+  requestAnimationFrame(draw);
+})();
+
+/* --------------- Intro animation: control pulses, plays power-on sound, disintegrates --------------- */
+(function(){
+  const overlay = document.getElementById('introOverlay');
+  const introBox = document.getElementById('introBox');
+  const main = document.getElementById('mainContent');
+  const control = document.getElementById('controlSVG');
+
+  // Add pulse class initially
+  setTimeout(()=> control.classList.add('pulse'), 220);
+
+  // audio handled by WebAudio (see below) - we will call playPowerOn() later after audio context created.
+
+  // After intro time -> disintegrate particles and hide overlay
+  function doDisintegrate(){
+    // compute center of control
+    const rect = control.getBoundingClientRect();
+    const cx = rect.left + rect.width/2;
+    const cy = rect.top + rect.height/2;
+    spawnLogoParticles(cx, cy, '#ff3b3b', '#00a3ff', 140);
+    // fade out overlay
+    introBox.style.opacity = '0'; introBox.style.transform = 'scale(1.06) translateY(-12px)';
+    main.style.opacity = '1'; main.style.transform = 'translateY(0)';
+    setTimeout(()=> overlay.style.display = 'none', 850);
+  }
+
+  // spawn particles (canvas over DOM)
+  function spawnLogoParticles(cx, cy, c1, c2, count){
+    const canvas = document.createElement('canvas');
+    canvas.style.position='fixed'; canvas.style.left='0'; canvas.style.top='0';
+    canvas.width = innerWidth; canvas.height = innerHeight; canvas.style.zIndex = 9999; canvas.style.pointerEvents='none';
+    document.body.appendChild(canvas);
+    const ctx = canvas.getContext('2d');
+    const parts = [];
+    for(let i=0;i<count;i++){
+      parts.push({
+        x: cx + (Math.random()-0.5)*60, y: cy + (Math.random()-0.5)*40,
+        vx: (Math.random()-0.5)*8, vy: (Math.random()-0.9)*8,
+        r: Math.random()*3 + 0.8, color: Math.random()<0.6 ? c1 : c2, life: 60 + Math.random()*50
+      });
+    }
+    function loop(){
+      ctx.clearRect(0,0,canvas.width,canvas.height);
+      parts.forEach(p=>{
+        p.x += p.vx; p.y += p.vy + 0.6;
+        p.vx *= 0.99; p.vy *= 0.99; p.life--;
+        ctx.globalAlpha = Math.max(0, p.life/100);
+        ctx.fillStyle = p.color; ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,Math.PI*2); ctx.fill();
+      });
+      if(parts.every(p=>p.life<=0)) document.body.removeChild(canvas); else requestAnimationFrame(loop);
+    }
+    requestAnimationFrame(loop);
+  }
+
+  // sequence: wait for audio system to be ready then play power-on and disintegrate
+  window.addEventListener('load', ()=>{
+    // small loading delay to show "loading" feel
+    const totalIntro = 1800; // before disintegration
+    setTimeout(()=>{
+      // trigger power-on sound via global function (created later in audio section)
+      if(window.playPowerOn) window.playPowerOn();
+      // keep pulsing for a bit, then disintegrate
+      setTimeout(()=> doDisintegrate(), 900); // disintegrate after ~0.9s of sound
+    }, 600);
+  });
+
+})();
+
+/* --------------- Audio: WebAudio synth for power-on + 8-bit loop --------------- */
+(function(){
+  const AudioCtx = window.AudioContext || window.webkitAudioContext;
+  const ctx = new AudioCtx();
+  let masterGain = ctx.createGain(); masterGain.gain.value = 0.18; masterGain.connect(ctx.destination);
+  // low-pass to mellow
+  const lp = ctx.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value = 12000; lp.Q.value = 0.7;
+  masterGain.connect(lp); lp.connect(ctx.destination);
+
+  // background 8-bit loop (simple square wave melody + bass)
+  const loopNodes = [];
+  let loopPlaying = false;
+
+  function createSquare(freq, time, duration, gainVal=0.08){
+    const o = ctx.createOscillator(); o.type='square'; o.frequency.setValueAtTime(freq, time);
+    const g = ctx.createGain(); g.gain.setValueAtTime(0, time);
+    o.connect(g); g.connect(masterGain);
+    o.start(time); o.stop(time + duration + 0.05);
+    // envelope
+    g.gain.linearRampToValueAtTime(gainVal, time + 0.01);
+    g.gain.linearRampToValueAtTime(0.0001, time + duration);
+    loopNodes.push({osc:o,gain:g});
+  }
+
+  // simple chiptune pattern (non-copyright, algorithmic)
+  function scheduleLoop(startTime){
+    // bass notes (long)
+    createSquare(110, startTime, 1.6, 0.06);
+    createSquare(130, startTime + 1.6, 1.6, 0.05);
+    // melody arpeggio
+    const melody = [440, 392, 440, 523, 587, 523, 440, 392];
+    for(let i=0;i<melody.length;i++){
+      createSquare(melody[i], startTime + i*0.2, 0.18, 0.06);
+    }
+    // small blip accents
+    for(let i=0;i<4;i++) createSquare(880 + i*40, startTime + 0.1 + i*0.4, 0.08, 0.03);
+  }
+
+  // looping mechanism
+  let loopTimer = null;
+  function startLoop(){
+    if(loopPlaying) return;
+    loopPlaying = true;
+    const now = ctx.currentTime + 0.02;
+    scheduleLoop(now);
+    // schedule repeating
+    loopTimer = setInterval(()=> scheduleLoop(ctx.currentTime + 0.02), 3200);
+  }
+  function stopLoop(){
+    if(!loopPlaying) return;
+    loopPlaying = false;
+    clearInterval(loopTimer);
+    loopTimer = null;
+  }
+
+  // power-on sound (short chime + reverberation)
+  window.playPowerOn = function(){
+    // create quick blip + reverb-like tail by using multiple oscillators + gain ramp
+    const now = ctx.currentTime;
+    // main blip
+    const o1 = ctx.createOscillator(); o1.type='square'; o1.frequency.setValueAtTime(600, now);
+    const g1 = ctx.createGain(); g1.gain.setValueAtTime(0.0001, now);
+    o1.connect(g1); g1.connect(masterGain);
+    o1.start(now); o1.stop(now + 1.9);
+    g1.gain.linearRampToValueAtTime(0.22, now + 0.01);
+    g1.gain.exponentialRampToValueAtTime(0.0001, now + 1.9);
+
+    // shimmer higher harmonic for 'spark'
+    const o2 = ctx.createOscillator(); o2.type='square'; o2.frequency.setValueAtTime(1400, now);
+    const g2 = ctx.createGain(); g2.gain.setValueAtTime(0.0001, now);
+    o2.connect(g2); g2.connect(masterGain);
+    o2.start(now); o2.stop(now + 1.2);
+    g2.gain.linearRampToValueAtTime(0.09, now + 0.02);
+    g2.gain.exponentialRampToValueAtTime(0.0001, now + 1.2);
+
+    // slight reverb emulation via delay+feedback
+    const delay = ctx.createDelay(); delay.delayTime.value = 0.12;
+    const fb = ctx.createGain(); fb.gain.value = 0.35;
+    delay.connect(fb); fb.connect(delay);
+    const gMaster = ctx.createGain(); gMaster.gain.value = 0.18;
+    gMaster.connect(delay); delay.connect(masterGain);
+
+    // connect a faint noise-like burst
+    const bufferSize = 2*ctx.sampleRate;
+    const noiseBuffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+    const output = noiseBuffer.getChannelData(0);
+    for (let i=0;i<bufferSize;i++) output[i] = (Math.random()*2-1)*0.2;
+    const noise = ctx.createBufferSource(); noise.buffer = noiseBuffer;
+    const noG = ctx.createGain(); noG.gain.value = 0.0;
+    noise.connect(noG); noG.connect(masterGain);
+    noise.start(now); noise.stop(now + 1.1);
+    // ramp noise
+    noG.gain.linearRampToValueAtTime(0.05, now + 0.02);
+    noG.gain.exponentialRampToValueAtTime(0.0001, now + 1.0);
+
+    // after power-on, start loop music after a short delay (so they don't overlap too much)
+    setTimeout(()=> startLoop(), 900);
+  };
+
+  // initial autoplay attempt - some browsers block; still we try
+  window.tryAutoPlay = function(){
+    // resume context
+    if(ctx.state === 'suspended') ctx.resume();
+    // start loop immediately but volume already low; we play only when user allows or autoplay works
+    startLoop();
+  };
+
+  // audio toggle behavior
+  const audioBtn = document.getElementById('audioToggle');
+  let muted = false;
+  audioBtn.addEventListener('click', ()=>{
+    if(ctx.state === 'suspended') ctx.resume();
+    muted = !muted;
+    masterGain.gain.setValueAtTime(muted?0:0.18, ctx.currentTime);
+    audioBtn.textContent = muted ? '🔇 Silenciar' : '🔊 Música';
+  });
+
+  // expose start/stop functions for safety
+  window.startMusic = startLoop;
+  window.stopMusic = stopLoop;
+
+  // attempt autoplay on load
+  window.addEventListener('load', ()=> {
+    tryAutoPlay();
+  });
+
+})();
+
+/* --------------- Smooth nav scroll --------------- */
+document.querySelectorAll('.navlink').forEach(a=>{
+  a.addEventListener('click', e=>{
+    e.preventDefault();
+    const href = a.getAttribute('href');
+    const el = document.querySelector(href);
+    if(el) el.scrollIntoView({behavior:'smooth',block:'start'});
+  });
+});
+
+/* --------------- Modals for tournaments --------------- */
+function openModal(which){
+  const back = document.getElementById('modalBack');
+  const content = document.getElementById('modalContent');
+  let html = '';
+  if(which === 'fifa'){
+    html = `
+      <h3>FIFA Tournament · Inscripción $3.000 · Premio $10.000</h3>
+      <div style="margin-top:12px;display:grid;grid-template-columns:1fr;gap:12px">
+        <div>
+          <p><strong>Modalidad:</strong> Eliminación directa (8 participantes) · Duración: Medio tiempo.</p>
+          <p><strong>Breve:</strong> Cuadro de 8. Cada partido a medio tiempo. Ganador avanza.</p>
+          <p><strong>Inscripción:</strong> $3.000 por jugador.</p>
+        </div>
+        <div style="background:linear-gradient(90deg,rgba(255,255,255,0.01),rgba(255,255,255,0.02));padding:12px;border-radius:10px">
+          <h4 style="margin:0 0 8px">Inscribirte</h4>
+          <input class="input" placeholder="Nombre completo" />
+          <input class="input" placeholder="Curso / Colegio" />
+          <input class="input" placeholder="Teléfono o correo" />
+          <div style="margin-top:8px;display:flex;gap:8px">
+            <a class="btn-main cta" href="#" onclick="alert('Ejemplo: inscripción registrada. Reemplaza con Google Forms para guardar.')">Pagar $3.000</a>
+            <a class="btn-ghost" href="#" onclick="alert('Contacta al organizador para más info')">Más info</a>
+          </div>
+        </div>
+      </div>
+    `;
+  } else {
+    html = `
+      <h3>Mortal Kombat Tournament · Inscripción $3.000 · Premio $10.000</h3>
+      <div style="margin-top:12px;display:grid;grid-template-columns:1fr;gap:12px">
+        <div>
+          <p><strong>Modalidad:</strong> Eliminación directa (8 participantes) · Duración: 1 round.</p>
+          <p><strong>Breve:</strong> Cuadro de 8. Cada combate a 1 round. Ganador avanza.</p>
+          <p><strong>Inscripción:</strong> $3.000 por participante.</p>
+        </div>
+        <div style="background:linear-gradient(90deg,rgba(255,255,255,0.01),rgba(255,255,255,0.02));padding:12px;border-radius:10px">
+          <h4 style="margin:0 0 8px">Inscribirte</h4>
+          <input class="input" placeholder="Nombre completo" />
+          <input class="input" placeholder="Curso / Colegio" />
+          <input class="input" placeholder="Teléfono o correo" />
+          <div style="margin-top:8px;display:flex;gap:8px">
+            <a class="btn-main cta" href="#" onclick="alert('Ejemplo: inscripción registrada. Reemplaza con Google Forms para guardar.')">Pagar $3.000</a>
+            <a class="btn-ghost" href="#" onclick="alert('Contacta al organizador para más info')">Más info</a>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+  content.innerHTML = html;
+  back.style.display = 'flex';
+  // animate entrance
+  const modal = back.querySelector('.modal');
+  modal.style.transform = 'translateY(18px) scale(0.99)';
+  modal.style.opacity = '0';
+  setTimeout(()=>{ modal.style.transform = 'translateY(0) scale(1)'; modal.style.opacity = '1'; }, 60);
+}
+function closeModal(){
+  const back = document.getElementById('modalBack');
+  const modal = back.querySelector('.modal');
+  if(modal){ modal.style.transform = 'translateY(18px) scale(0.99)'; modal.style.opacity = '0'; }
+  setTimeout(()=> back.style.display = 'none', 240);
+}
+document.addEventListener('keydown', e=>{ if(e.key==='Escape') closeModal(); });
+
+/* --------------- Finalize intro hiding and try autoplay --------------- */
+window.addEventListener('load', ()=>{
+  // reveal main content (mainContent shown by intro script after disintegration)
+  // try autoplaying audio (WebAudio tries resume)
+  if(window.tryAutoPlay) window.tryAutoPlay();
+});
+
+/* --------------- Accessibility: focus styles --------------- */
+document.addEventListener('keydown', (e)=>{
+  if(e.key === 'Tab') document.body.classList.add('user-tab');
+});
+</script>
+
+</body>
+</html>
